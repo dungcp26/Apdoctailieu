@@ -40,13 +40,18 @@ jobs:
               applicationId 'io.github.dungcp26.doc'
               minSdk 23
               targetSdk 34
-              versionCode 3
-              versionName '2.0'
+              versionCode 4
+              versionName '2.1'
             }
+          }
+          dependencies {
+            implementation 'androidx.webkit:webkit:1.11.0'
           }
           EOF
           cat > app/src/main/AndroidManifest.xml <<'EOF'
           <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+            <uses-permission android:name="android.permission.INTERNET"/>
+            <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/>
             <queries><intent><action android:name="android.intent.action.TTS_SERVICE"/></intent></queries>
             <application android:label="Đọc tài liệu" android:icon="@mipmap/ic_launcher"
                 android:theme="@android:style/Theme.Material.Light.NoActionBar">
@@ -71,6 +76,7 @@ jobs:
           import android.util.Base64;
           import android.webkit.*;
           import android.widget.Toast;
+          import androidx.webkit.WebViewAssetLoader;
           import java.io.OutputStream;
           import java.util.Locale;
 
@@ -83,6 +89,14 @@ jobs:
               web = new WebView(this);
               web.getSettings().setJavaScriptEnabled(true);
               web.getSettings().setDomStorageEnabled(true);
+              // Nap tep trong assets qua https://appassets.androidplatform.net de fetch, Cache API, WebAssembly hoat dong nhu web that
+              final WebViewAssetLoader loader = new WebViewAssetLoader.Builder()
+                  .addPathHandler("/assets/", new WebViewAssetLoader.AssetsPathHandler(this)).build();
+              web.setWebViewClient(new WebViewClient() {
+                @Override public WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest r) {
+                  return loader.shouldInterceptRequest(r.getUrl());
+                }
+              });
               tts = new TextToSpeech(this, s -> {});
               tts.setOnUtteranceProgressListener(new UtteranceProgressListener() {
                 public void onStart(String id) {}
@@ -99,7 +113,7 @@ jobs:
                 }
               });
               setContentView(web);
-              web.loadUrl("file:///android_asset/index.html");
+              web.loadUrl("https://appassets.androidplatform.net/assets/index.html");
             }
             @JavascriptInterface public void speak(String text, String lang, String id) {
               if (tts.setLanguage(Locale.forLanguageTag(lang)) < 0) { toast("Máy chưa có giọng " + lang); js("ttsErr", id); return; }
