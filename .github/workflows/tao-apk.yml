@@ -21,8 +21,11 @@ jobs:
           cp $M/assets/icon-512.png $M/res/mipmap-xxxhdpi/ic_launcher.png
           # Tai thu vien vao trong app de dung khong can mang
           for u in $(grep -o 'https://cdnjs[^"]*\.js' $M/assets/index.html); do
-            curl -fsSL "$u" -o "$M/assets/${u##*/}"
-            sed -i "s#$u#${u##*/}#" $M/assets/index.html
+            if curl -fsSL "$u" -o "$M/assets/${u##*/}"; then
+              sed -i "s#$u#${u##*/}#" $M/assets/index.html
+            else
+              echo "Bo qua (khong tai duoc): $u"; rm -f "$M/assets/${u##*/}"
+            fi
           done
           cd a
           echo "android.useAndroidX=true" > gradle.properties
@@ -40,8 +43,8 @@ jobs:
               applicationId 'io.github.dungcp26.doc'
               minSdk 23
               targetSdk 34
-              versionCode 5
-              versionName '2.2'
+              versionCode 6
+              versionName '2.3'
             }
           }
           dependencies {
