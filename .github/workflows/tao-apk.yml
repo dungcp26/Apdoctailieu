@@ -43,8 +43,8 @@ jobs:
               applicationId 'io.github.dungcp26.doc'
               minSdk 23
               targetSdk 34
-              versionCode 7
-              versionName '2.4'
+              versionCode 9
+              versionName '2.6'
             }
           }
           dependencies {
